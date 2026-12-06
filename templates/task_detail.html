@@ -6,6 +6,8 @@
 <p>{{ task.description }}</p>
 
 <dl>
+  <dt>Created by</dt>
+  <dd>{{ task.created_by|default_if_none:"Unknown" }}</dd>
   <dt>Task type</dt>
   <dd>{{ task.task_type }}</dd>
 

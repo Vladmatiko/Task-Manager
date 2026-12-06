@@ -3,6 +3,7 @@
     <li>
       <a href="{% url 'task-detail' task.pk %}">{{ task.name }}</a>
       <span>{{ task.get_priority_display }}</span>
+      <span>Created by {{ task.created_by|default_if_none:"Unknown" }}</span>
       <span>{% if task.is_completed %}Completed{% else %}Open{% endif %}</span>
     </li>
   {% empty %}

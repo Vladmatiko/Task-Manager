@@ -57,6 +57,10 @@ class Task(models.Model):
         related_name='tasks',
     )
 
+    created_by = models.ForeignKey(
+        Worker, on_delete=models.SET_NULL, related_name="created_tasks", null=True, blank=True,
+    )
+
     assigned_to = models.ManyToManyField(
         Worker,
         related_name='tasks',

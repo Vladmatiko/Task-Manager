@@ -15,6 +15,12 @@ class TaskAdmin(admin.ModelAdmin):
     list_display = ("name", "task_type", "priority", "deadline", "is_completed")
     list_filter = ("task_type", "priority", "is_completed")
     filter_horizontal = ("assigned_to",)
+    readonly_fields = ("created_by",)
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.created_by = request.user
+        super().save_model(request, obj, form, change)
 
 
 admin.site.register([Position, TaskType])

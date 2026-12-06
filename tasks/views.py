@@ -22,7 +22,7 @@ class TaskListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         query = self.request.GET.get("q", "").strip()
-        return search_tasks(super().get_queryset(), query)
+        return search_tasks(super().get_queryset().select_related("created_by"), query)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -40,6 +40,10 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
     model = Task
     form_class = TaskForm
     template_name = "task_form.html"
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        return super().form_valid(form)
 
     def get_success_url(self):
         return reverse("task-detail", kwargs={"pk": self.object.pk})
@@ -67,7 +71,7 @@ class MyTasksView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["query"] = self.request.GET.get("q", "").strip()
-        tasks = search_tasks(self.request.user.tasks.all(), context["query"])
+        tasks = search_tasks(self.request.user.tasks.select_related("created_by"), context["query"])
         context["open_tasks"] = tasks.filter(is_completed=False)
         context["completed_tasks"] = tasks.filter(is_completed=True)
         return context
