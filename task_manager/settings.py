@@ -129,3 +129,7 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = "tasks.Worker"
+
+
+LOGIN_REDIRECT_URL = "task-list"
+LOGOUT_REDIRECT_URL = "login"

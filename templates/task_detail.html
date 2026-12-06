@@ -1,3 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
 <a href="{% url 'task-list' %}">← All tasks</a>
 
 <h1>{{ task.name }}</h1> <a href="{% url 'task-update' task.pk %}">Edit task</a>
@@ -21,3 +23,4 @@
     <button type="submit">Mark complete</button>
   </form>
 {% endif %}
+{% endblock %}

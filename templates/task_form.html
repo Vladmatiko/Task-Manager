@@ -1,3 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
 <h1>{{ object|yesno:"Edit,Create" }} Task</h1>
 
 <form method="post">
@@ -7,3 +9,4 @@
 </form>
 
 <a href="{% url 'task-list' %}">Cancel</a>
+{% endblock %}
