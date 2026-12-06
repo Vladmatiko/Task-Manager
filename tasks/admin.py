@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from tasks.models import Tag, Task, Worker, Position, TaskType
+from tasks.models import Position, Project, Tag, Task, TaskType, Team, Worker
 
 
 @admin.register(Worker)
@@ -27,6 +27,16 @@ class TaskAdmin(admin.ModelAdmin):
 class TaskTypeAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return request.user.is_superuser
+
+
+@admin.register(Team)
+class TeamAdmin(admin.ModelAdmin):
+    filter_horizontal = ("members",)
+
+
+@admin.register(Project)
+class ProjectAdmin(admin.ModelAdmin):
+    filter_horizontal = ("teams",)
 
 
 admin.site.register([Position, Tag])

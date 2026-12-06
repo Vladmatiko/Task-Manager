@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Teams · Task Manager{% endblock %}
+{% block content %}
+  <h1>Teams</h1>
+  {% if user.is_staff and perms.tasks.add_team %}
+    <a href="{% url 'admin:tasks_team_add' %}">Add team</a>
+  {% endif %}
+  {% for team in teams %}
+    <section>
+      <h2>{{ team }}</h2>
+      <p>Members: {{ team.members.all|join:", "|default:"Unassigned" }}</p>
+      <ul>
+        {% for project in team.projects.all %}
+          <li><a href="{% url 'project-detail' project.pk %}">{{ project }}</a></li>
+        {% empty %}
+          <li>No projects assigned.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% empty %}
+    <p>There are no teams yet.</p>
+  {% endfor %}
+{% endblock %}

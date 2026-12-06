@@ -5,6 +5,7 @@
       <span>{{ task.get_priority_display }}</span>
       <span>Created by {{ task.created_by|default_if_none:"Unknown" }}</span>
       <span>{% if task.is_completed %}Completed{% else %}Open{% endif %}</span>
+      {% if task.project %}<a href="{% url 'project-detail' task.project.pk %}">{{ task.project }}</a>{% endif %}
       {% include "task_tags.html" %}
     </li>
   {% empty %}

@@ -9,6 +9,12 @@
 <dl>
   <dt>Created by</dt>
   <dd>{{ task.created_by|default_if_none:"Unknown" }}</dd>
+  <dt>Project</dt>
+  <dd>{% if task.project %}<a href="{% url 'project-detail' task.project.pk %}">{{ task.project }}</a>{% else %}Unassigned{% endif %}</dd>
+
+  <dt>Assignees</dt>
+  <dd>{{ task.assigned_to.all|join:", "|default:"Unassigned" }}</dd>
+
   <dt>Task type</dt>
   <dd>{{ task.task_type }}</dd>
 

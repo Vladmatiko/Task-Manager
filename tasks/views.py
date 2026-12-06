@@ -8,7 +8,7 @@ from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, TemplateView
 
 from tasks.forms import TagForm, TaskForm, TaskTypeForm
-from tasks.models import Tag, Task, TaskType
+from tasks.models import Project, Tag, Task, TaskType, Team
 
 
 def search_tasks(tasks, query):
@@ -24,7 +24,7 @@ class TaskListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         query = self.request.GET.get("q", "").strip()
-        return search_tasks(super().get_queryset().select_related("created_by").prefetch_related("tags"), query)
+        return search_tasks(super().get_queryset().select_related("created_by", "project").prefetch_related("tags"), query)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -127,7 +127,32 @@ class MyTasksView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["query"] = self.request.GET.get("q", "").strip()
-        tasks = search_tasks(self.request.user.tasks.select_related("created_by").prefetch_related("tags"), context["query"])
+        tasks = search_tasks(self.request.user.tasks.select_related("created_by", "project").prefetch_related("tags"), context["query"])
         context["open_tasks"] = tasks.filter(is_completed=False)
         context["completed_tasks"] = tasks.filter(is_completed=True)
         return context
+
+
+class ProjectListView(LoginRequiredMixin, ListView):
+    queryset = Project.objects.prefetch_related("teams")
+    template_name = "project_list.html"
+    context_object_name = "projects"
+
+
+class ProjectDetailView(LoginRequiredMixin, DetailView):
+    queryset = Project.objects.prefetch_related("teams")
+    template_name = "project_detail.html"
+    context_object_name = "project"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["tasks"] = self.object.tasks.select_related(
+            "created_by", "project"
+        ).prefetch_related("tags")
+        return context
+
+
+class TeamListView(LoginRequiredMixin, ListView):
+    queryset = Team.objects.prefetch_related("members", "projects")
+    template_name = "team_list.html"
+    context_object_name = "teams"

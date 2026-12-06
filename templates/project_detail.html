@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ project }} · Task Manager{% endblock %}
+{% block content %}
+  <a href="{% url 'project-list' %}">← All projects</a>
+  <h1>{{ project }}</h1>
+  {{ project.description|linebreaks }}
+  <p>Teams: {{ project.teams.all|join:", "|default:"Unassigned" }}</p>
+  <h2>Project tasks</h2>
+  {% include "task_items.html" with empty_message="There are no tasks in this project." %}
+{% endblock %}

@@ -22,6 +22,8 @@
       <a href="{% url 'task-list' %}">All tasks</a>
       <a href="{% url 'my-tasks' %}">My tasks</a>
       <a href="{% url 'task-create' %}">New task</a>
+      <a href="{% url 'project-list' %}">Projects</a>
+      <a href="{% url 'team-list' %}">Teams</a>
       {% if user.is_staff and user.is_superuser %}
         <a href="{% url 'admin:tasks_worker_add' %}">Add worker</a>
       {% endif %}

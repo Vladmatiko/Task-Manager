@@ -33,6 +33,29 @@ class TaskType(models.Model):
         return self.name
 
 
+class Team(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    members = models.ManyToManyField(Worker, related_name="teams", blank=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Project(models.Model):
+    name = models.CharField(max_length=120, unique=True)
+    description = models.TextField(blank=True)
+    teams = models.ManyToManyField(Team, related_name="projects", blank=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class Tag(models.Model):
     name = models.SlugField(max_length=80, unique=True)
 
@@ -65,6 +88,10 @@ class Task(models.Model):
         TaskType,
         on_delete=models.PROTECT,
         related_name='tasks',
+    )
+
+    project = models.ForeignKey(
+        Project, on_delete=models.SET_NULL, related_name="tasks", null=True, blank=True,
     )
 
     created_by = models.ForeignKey(
