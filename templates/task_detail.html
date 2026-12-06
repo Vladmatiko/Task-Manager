@@ -1,6 +1,6 @@
 <a href="{% url 'task-list' %}">← All tasks</a>
 
-<h1>{{ task.name }}</h1>
+<h1>{{ task.name }}</h1> <a href="{% url 'task-update' task.pk %}">Edit task</a>
 <p>{{ task.description }}</p>
 
 <dl>

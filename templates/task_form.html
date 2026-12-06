@@ -1,9 +1,9 @@
-<h1>New task</h1>
+<h1>{{ object|yesno:"Edit,Create" }} Task</h1>
 
 <form method="post">
   {% csrf_token %}
   {{ form.as_p }}
-  <button type="submit">Create task</button>
+  <button type="submit">Save</button>
 </form>
 
 <a href="{% url 'task-list' %}">Cancel</a>
