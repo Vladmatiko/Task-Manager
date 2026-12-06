@@ -6,6 +6,6 @@
       <span>{% if task.is_completed %}Completed{% else %}Open{% endif %}</span>
     </li>
   {% empty %}
-    <li>{{ empty_message|default:"There are no tasks yet." }}</li>
+    <li>{% if query %}No tasks found for “{{ query }}”.{% else %}{{ empty_message|default:"There are no tasks yet." }}{% endif %}</li>
   {% endfor %}
 </ul>

@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
   <h1>All tasks</h1>
+  {% url 'task-list' as search_url %}
+  {% include "task_search.html" %}
   {% include "task_items.html" %}
 {% endblock %}

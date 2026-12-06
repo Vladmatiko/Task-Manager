@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views import View
@@ -8,10 +9,25 @@ from tasks.forms import TaskForm
 from tasks.models import Task
 
 
+def search_tasks(tasks, query):
+    if query:
+        return tasks.filter(Q(name__icontains=query) | Q(description__icontains=query))
+    return tasks
+
+
 class TaskListView(LoginRequiredMixin, ListView):
     model = Task
     template_name = "task_list.html"
     context_object_name = "tasks"
+
+    def get_queryset(self):
+        query = self.request.GET.get("q", "").strip()
+        return search_tasks(super().get_queryset(), query)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["query"] = self.request.GET.get("q", "").strip()
+        return context
 
 
 class TaskDetailView(LoginRequiredMixin, DetailView):
@@ -50,7 +66,8 @@ class MyTasksView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        tasks = self.request.user.tasks.all()
+        context["query"] = self.request.GET.get("q", "").strip()
+        tasks = search_tasks(self.request.user.tasks.all(), context["query"])
         context["open_tasks"] = tasks.filter(is_completed=False)
         context["completed_tasks"] = tasks.filter(is_completed=True)
         return context
