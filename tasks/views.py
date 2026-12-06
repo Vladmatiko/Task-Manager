@@ -7,8 +7,8 @@ from django.urls import reverse
 from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, TemplateView
 
-from tasks.forms import TaskForm, TaskTypeForm
-from tasks.models import Task, TaskType
+from tasks.forms import TagForm, TaskForm, TaskTypeForm
+from tasks.models import Tag, Task, TaskType
 
 
 def search_tasks(tasks, query):
@@ -24,7 +24,7 @@ class TaskListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         query = self.request.GET.get("q", "").strip()
-        return search_tasks(super().get_queryset().select_related("created_by"), query)
+        return search_tasks(super().get_queryset().select_related("created_by").prefetch_related("tags"), query)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -47,6 +47,19 @@ def task_draft(request, instance=None):
     return form
 
 
+def add_task_tag(view):
+    request = view.request
+    tag_form = TagForm(request.POST, prefix="tag")
+    form = task_draft(request, view.object)
+    if tag_form.is_valid():
+        tag, _ = Tag.objects.get_or_create(name=tag_form.cleaned_data["name"])
+        selected = form.initial["tags"] or []
+        form.initial["tags"] = list(dict.fromkeys([*selected, str(tag.pk)]))
+        tag_form = TagForm(prefix="tag")
+        messages.success(request, f"Tag selected: {tag.name}.")
+    return view.render_to_response(view.get_context_data(form=form, tag_form=tag_form))
+
+
 class TaskCreateView(LoginRequiredMixin, CreateView):
     model = Task
     form_class = TaskForm
@@ -59,7 +72,11 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
         return context
 
     def post(self, request, *args, **kwargs):
-        if request.POST.get("action") != "add-task-type":
+        action = request.POST.get("action")
+        if action == "add-tag":
+            self.object = None
+            return add_task_tag(self)
+        if action != "add-task-type":
             return super().post(request, *args, **kwargs)
         if not request.user.is_superuser:
             raise PermissionDenied
@@ -87,6 +104,12 @@ class TaskUpdateView(LoginRequiredMixin, UpdateView):
     form_class = TaskForm
     template_name = "task_form.html"
 
+    def post(self, request, *args, **kwargs):
+        if request.POST.get("action") == "add-tag":
+            self.object = self.get_object()
+            return add_task_tag(self)
+        return super().post(request, *args, **kwargs)
+
     def get_success_url(self):
         return reverse("task-detail", kwargs={"pk": self.object.pk})
 
@@ -104,7 +127,7 @@ class MyTasksView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["query"] = self.request.GET.get("q", "").strip()
-        tasks = search_tasks(self.request.user.tasks.select_related("created_by"), context["query"])
+        tasks = search_tasks(self.request.user.tasks.select_related("created_by").prefetch_related("tags"), context["query"])
         context["open_tasks"] = tasks.filter(is_completed=False)
         context["completed_tasks"] = tasks.filter(is_completed=True)
         return context

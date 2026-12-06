@@ -4,6 +4,7 @@
 
 <h1>{{ task.name }}</h1> <a href="{% url 'task-update' task.pk %}">Edit task</a>
 <p>{{ task.description }}</p>
+{% include "task_tags.html" %}
 
 <dl>
   <dt>Created by</dt>

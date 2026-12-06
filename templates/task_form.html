@@ -16,6 +16,14 @@
       <button type="submit" name="action" value="add-task-type" formnovalidate>Add type</button>
     </details>
   {% endif %}
+  <details{% if tag_form.errors %} open{% endif %}>
+    <summary>Add tag</summary>
+    <label for="id_tag-name">New tag name</label>
+    <input id="id_tag-name" name="tag-name" value="{{ tag_form.name.value|default_if_none:'' }}"
+           maxlength="80" placeholder="release-review">
+    {{ tag_form.name.errors }}
+    <button type="submit" name="action" value="add-tag" formnovalidate>Add tag</button>
+  </details>
 </form>
 
 <a href="{% url 'task-list' %}">Cancel</a>

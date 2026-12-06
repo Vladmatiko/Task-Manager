@@ -5,6 +5,7 @@
       <span>{{ task.get_priority_display }}</span>
       <span>Created by {{ task.created_by|default_if_none:"Unknown" }}</span>
       <span>{% if task.is_completed %}Completed{% else %}Open{% endif %}</span>
+      {% include "task_tags.html" %}
     </li>
   {% empty %}
     <li>{% if query %}No tasks found for “{{ query }}”.{% else %}{{ empty_message|default:"There are no tasks yet." }}{% endif %}</li>

@@ -33,6 +33,16 @@ class TaskType(models.Model):
         return self.name
 
 
+class Tag(models.Model):
+    name = models.SlugField(max_length=80, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class Task(models.Model):
     class Priority(models.TextChoices):
         URGENT = "urgent", "Urgent"
@@ -66,6 +76,8 @@ class Task(models.Model):
         related_name='tasks',
         blank=True,
     )
+
+    tags = models.ManyToManyField(Tag, related_name="tasks", blank=True)
 
     def __str__(self):
         return self.name

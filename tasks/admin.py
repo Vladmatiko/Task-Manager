@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from tasks.models import Task, Worker, Position, TaskType
+from tasks.models import Tag, Task, Worker, Position, TaskType
 
 
 @admin.register(Worker)
@@ -14,7 +14,7 @@ class WorkerAdmin(UserAdmin):
 class TaskAdmin(admin.ModelAdmin):
     list_display = ("name", "task_type", "priority", "deadline", "is_completed")
     list_filter = ("task_type", "priority", "is_completed")
-    filter_horizontal = ("assigned_to",)
+    filter_horizontal = ("assigned_to", "tags")
     readonly_fields = ("created_by",)
 
     def save_model(self, request, obj, form, change):
@@ -29,4 +29,4 @@ class TaskTypeAdmin(admin.ModelAdmin):
         return request.user.is_superuser
 
 
-admin.site.register(Position)
+admin.site.register([Position, Tag])
