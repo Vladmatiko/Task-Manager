@@ -16,11 +16,20 @@
       </form>
     {% endif %}
   </header>
+  <div class="workspace{% if user.is_authenticated %} signed-in{% endif %}">
+  {% if user.is_authenticated %}
+    <aside><nav aria-label="Workspace">
+      <a href="{% url 'task-list' %}">All tasks</a>
+      <a href="{% url 'my-tasks' %}">My tasks</a>
+      <a href="{% url 'task-create' %}">New task</a>
+    </nav></aside>
+  {% endif %}
   <main>
     {% for message in messages %}
       <p role="status">{{ message }}</p>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+  </div>
 </body>
 </html>

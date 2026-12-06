@@ -2,7 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views import View
-from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, TemplateView
 
 from tasks.forms import TaskForm
 from tasks.models import Task
@@ -43,3 +43,14 @@ class TaskCompleteView(LoginRequiredMixin, View):
         task = get_object_or_404(Task, pk=pk)
         Task.objects.filter(pk=task.pk, is_completed=False).update(is_completed=True)
         return redirect("task-detail", pk=task.pk)
+
+
+class MyTasksView(LoginRequiredMixin, TemplateView):
+    template_name = "my_tasks.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        tasks = self.request.user.tasks.all()
+        context["open_tasks"] = tasks.filter(is_completed=False)
+        context["completed_tasks"] = tasks.filter(is_completed=True)
+        return context

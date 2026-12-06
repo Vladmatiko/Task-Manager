@@ -1,13 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>All tasks</h1>
-<a href="{% url 'task-create' %}">New task</a>
-<ul>
-  {% for task in tasks %}
-    <li><a href="{% url 'task-detail' task.pk %}">{{ task.name }}</a>
-          — {{ task.get_priority_display }}</li>
-  {% empty %}
-    <li>There are no tasks yet.</li>
-  {% endfor %}
-</ul>
+  <h1>All tasks</h1>
+  {% include "task_items.html" %}
 {% endblock %}

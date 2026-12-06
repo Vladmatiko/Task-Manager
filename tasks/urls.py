@@ -17,11 +17,12 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from tasks.views import TaskListView, TaskDetailView, TaskCreateView, TaskUpdateView, TaskCompleteView
+from tasks.views import TaskListView, TaskDetailView, TaskCreateView, TaskUpdateView, TaskCompleteView, MyTasksView
 
 urlpatterns = [
     path('',TaskListView.as_view(), name='task-list'),
     path("tasks/<int:pk>/", TaskDetailView.as_view(), name="task-detail"),
+    path("tasks/mine/", MyTasksView.as_view(), name="my-tasks"),
     path("tasks/create/", TaskCreateView.as_view(), name="task-create"),
     path("tasks/<int:pk>/update/", TaskUpdateView.as_view(), name="task-update"),
     path("tasks/<int:pk>/complete/", TaskCompleteView.as_view(), name="task-complete"),
