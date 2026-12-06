@@ -2,7 +2,8 @@
 
 <ul>
   {% for task in tasks %}
-    <li>{{ task.name }} — {{ task.get_priority_display }}</li>
+    <li><a href="{% url 'task-detail' task.pk %}">{{ task.name }}</a>
+          — {{ task.get_priority_display }}</li>
   {% empty %}
     <li>There are no tasks yet.</li>
   {% endfor %}

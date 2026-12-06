@@ -1,0 +1,15 @@
+<a href="{% url 'task-list' %}">← All tasks</a>
+
+<h1>{{ task.name }}</h1>
+<p>{{ task.description }}</p>
+
+<dl>
+  <dt>Task type</dt>
+  <dd>{{ task.task_type }}</dd>
+
+  <dt>Priority</dt>
+  <dd>{{ task.get_priority_display }}</dd>
+
+  <dt>Due date</dt>
+  <dd>{{ task.deadline|date:"j M Y" }}</dd>
+</dl>
