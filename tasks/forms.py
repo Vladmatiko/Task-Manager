@@ -10,3 +10,7 @@ class TaskForm(forms.ModelForm):
         widgets = {
             "deadline": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
+
+
+class TaskTypeForm(forms.Form):
+    name = forms.CharField(max_length=100)

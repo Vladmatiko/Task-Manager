@@ -23,4 +23,10 @@ class TaskAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
 
-admin.site.register([Position, TaskType])
+@admin.register(TaskType)
+class TaskTypeAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+
+admin.site.register(Position)

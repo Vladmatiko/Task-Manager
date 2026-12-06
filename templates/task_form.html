@@ -6,6 +6,16 @@
   {% csrf_token %}
   {{ form.as_p }}
   <button type="submit">Save</button>
+  {% if type_form %}
+    <details{% if type_form.errors %} open{% endif %}>
+      <summary>Add task type</summary>
+      <label for="{{ type_form.name.id_for_label }}">New type name</label>
+      <input id="{{ type_form.name.id_for_label }}" name="{{ type_form.name.html_name }}"
+             value="{{ type_form.name.value|default_if_none:'' }}" maxlength="100">
+      {{ type_form.name.errors }}
+      <button type="submit" name="action" value="add-task-type" formnovalidate>Add type</button>
+    </details>
+  {% endif %}
 </form>
 
 <a href="{% url 'task-list' %}">Cancel</a>
