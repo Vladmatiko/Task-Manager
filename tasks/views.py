@@ -1,5 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
 
 from tasks.forms import TaskForm
@@ -38,3 +40,11 @@ class TaskUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_success_url(self):
         return reverse("task-detail", kwargs={"pk": self.object.pk})
+
+class TaskCompleteView(LoginRequiredMixin, View):
+    login_url = "admin:login"
+
+    def post(self, request, pk):
+        task = get_object_or_404(Task, pk=pk)
+        Task.objects.filter(pk=task.pk, is_completed=False).update(is_completed=True)
+        return redirect("task-detail", pk=task.pk)

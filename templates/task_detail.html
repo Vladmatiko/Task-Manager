@@ -13,3 +13,11 @@
   <dt>Due date</dt>
   <dd>{{ task.deadline|date:"j M Y" }}</dd>
 </dl>
+{% if task.is_completed %}
+  <p>Status: Completed</p>
+{% else %}
+  <form method="post" action="{% url 'task-complete' task.pk %}">
+    {% csrf_token %}
+    <button type="submit">Mark complete</button>
+  </form>
+{% endif %}
