@@ -1,6 +1,8 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import ListView, DetailView
+from django.urls import reverse
+from django.views.generic import ListView, DetailView, CreateView
 
+from tasks.forms import TaskForm
 from tasks.models import Task
 
 
@@ -16,3 +18,13 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
     template_name = "task_detail.html"
     context_object_name = "task"
     login_url = "admin:login"
+
+
+class TaskCreateView(LoginRequiredMixin, CreateView):
+    model = Task
+    form_class = TaskForm
+    template_name = "task_form.html"
+    login_url = "admin:login"
+
+    def get_success_url(self):
+        return reverse("task-detail", kwargs={"pk": self.object.pk})

@@ -1,0 +1,9 @@
+<h1>New task</h1>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Create task</button>
+</form>
+
+<a href="{% url 'task-list' %}">Cancel</a>
