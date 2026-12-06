@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My tasks · Task Manager{% endblock %}
+{% block content %}
+  <h1>My tasks</h1>
+  {% url 'my-tasks' as search_url %}
+  {% include "task_search.html" %}
+  <section aria-labelledby="open-tasks">
+    <h2 id="open-tasks">Open</h2>
+    {% include "task_items.html" with tasks=open_tasks empty_message="You have no open tasks." %}
+  </section>
+  <section aria-labelledby="completed-tasks">
+    <h2 id="completed-tasks">Completed</h2>
+    {% include "task_items.html" with tasks=completed_tasks empty_message="You have no completed tasks." %}
+  </section>
+{% endblock %}

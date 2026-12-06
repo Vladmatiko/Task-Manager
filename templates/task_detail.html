@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'task-list' %}">← All tasks</a>
+
+<h1>{{ task.name }}</h1> <a href="{% url 'task-update' task.pk %}">Edit task</a>
+<p>{{ task.description }}</p>
+{% include "task_tags.html" %}
+
+<dl>
+  <dt>Created by</dt>
+  <dd>{{ task.created_by|default_if_none:"Unknown" }}</dd>
+  <dt>Project</dt>
+  <dd>{% if task.project %}<a href="{% url 'project-detail' task.project.pk %}">{{ task.project }}</a>{% else %}Unassigned{% endif %}</dd>
+
+  <dt>Assignees</dt>
+  <dd>{{ task.assigned_to.all|join:", "|default:"Unassigned" }}</dd>
+
+  <dt>Task type</dt>
+  <dd>{{ task.task_type }}</dd>
+
+  <dt>Priority</dt>
+  <dd>{{ task.get_priority_display }}</dd>
+
+  <dt>Due date</dt>
+  <dd>{{ task.deadline|date:"j M Y" }}</dd>
+</dl>
+{% if task.is_completed %}
+  <p>Status: Completed</p>
+{% else %}
+  <form method="post" action="{% url 'task-complete' task.pk %}">
+    {% csrf_token %}
+    <button type="submit">Mark complete</button>
+  </form>
+{% endif %}
+{% endblock %}
