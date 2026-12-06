@@ -1,0 +1,9 @@
+<h1>All tasks</h1>
+
+<ul>
+  {% for task in tasks %}
+    <li>{{ task.name }} — {{ task.get_priority_display }}</li>
+  {% empty %}
+    <li>There are no tasks yet.</li>
+  {% endfor %}
+</ul>
