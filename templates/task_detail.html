@@ -2,7 +2,10 @@
 {% block content %}
 <a href="{% url 'task-list' %}">← All tasks</a>
 
-<h1>{{ task.name }}</h1> <a href="{% url 'task-update' task.pk %}">Edit task</a>
+<h1>{{ task.name }}</h1>
+{% if can_modify_task %}
+  <a href="{% url 'task-update' task.pk %}">Edit task</a>
+{% endif %}
 <p>{{ task.description }}</p>
 {% include "task_tags.html" %}
 
@@ -26,7 +29,7 @@
 </dl>
 {% if task.is_completed %}
   <p>Status: Completed</p>
-{% else %}
+{% elif can_modify_task %}
   <form method="post" action="{% url 'task-complete' task.pk %}">
     {% csrf_token %}
     <button type="submit">Mark complete</button>

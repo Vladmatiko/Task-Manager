@@ -17,6 +17,12 @@ def search_tasks(tasks, query):
     return tasks
 
 
+def editable_tasks(user):
+    if user.is_staff or user.is_superuser:
+        return Task.objects.all()
+    return Task.objects.filter(Q(created_by=user) | Q(assigned_to=user)).distinct()
+
+
 class TaskListView(LoginRequiredMixin, ListView):
     model = Task
     template_name = "task_list.html"
@@ -36,6 +42,11 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
     model = Task
     template_name = "task_detail.html"
     context_object_name = "task"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["can_modify_task"] = editable_tasks(self.request.user).filter(pk=self.object.pk).exists()
+        return context
 
 
 def task_draft(request, instance=None):
@@ -104,6 +115,9 @@ class TaskUpdateView(LoginRequiredMixin, UpdateView):
     form_class = TaskForm
     template_name = "task_form.html"
 
+    def get_queryset(self):
+        return editable_tasks(self.request.user)
+
     def post(self, request, *args, **kwargs):
         if request.POST.get("action") == "add-tag":
             self.object = self.get_object()
@@ -116,7 +130,7 @@ class TaskUpdateView(LoginRequiredMixin, UpdateView):
 class TaskCompleteView(LoginRequiredMixin, View):
 
     def post(self, request, pk):
-        task = get_object_or_404(Task, pk=pk)
+        task = get_object_or_404(editable_tasks(request.user), pk=pk)
         Task.objects.filter(pk=task.pk, is_completed=False).update(is_completed=True)
         return redirect("task-detail", pk=task.pk)
 

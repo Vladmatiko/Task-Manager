@@ -128,3 +128,32 @@ class TaskWorkflowTests(TestCase):
         self.client.force_login(self.admin)
         for route in routes:
             self.assertEqual(self.client.get(reverse(route)).status_code, 200)
+
+    def test_unrelated_worker_cannot_edit_or_complete_task(self):
+        task = self.add_task("Assigned task", self.worker)
+        self.client.force_login(self.colleague)
+        detail = self.client.get(reverse("task-detail", args=[task.pk]))
+        self.assertNotContains(detail, "Edit task")
+        self.assertNotContains(detail, "Mark complete")
+
+        edit_url = reverse("task-update", args=[task.pk])
+        self.assertEqual(self.client.get(edit_url).status_code, 404)
+        self.assertEqual(self.client.post(edit_url).status_code, 404)
+        response = self.client.post(edit_url, {"action": "add-tag", "tag-name": "blocked-tag"})
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Tag.objects.filter(name="blocked-tag").exists())
+        self.assertEqual(self.client.post(reverse("task-complete", args=[task.pk])).status_code, 404)
+        task.refresh_from_db()
+        self.assertFalse(task.is_completed)
+
+    def test_creator_assignee_and_staff_can_edit_and_complete_tasks(self):
+        staff = Worker.objects.create_user(username="staff", is_staff=True)
+        for user in (self.worker, self.colleague, staff):
+            with self.subTest(user=user):
+                task = self.add_task("Assigned task", self.worker, created_by=self.colleague)
+                self.client.force_login(user)
+                self.assertEqual(self.client.get(reverse("task-update", args=[task.pk])).status_code, 200)
+                response = self.client.post(reverse("task-complete", args=[task.pk]))
+                self.assertRedirects(response, reverse("task-detail", args=[task.pk]))
+                task.refresh_from_db()
+                self.assertTrue(task.is_completed)
