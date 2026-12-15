@@ -73,35 +73,25 @@ class TaskWorkflowTests(TestCase):
         self.assertEqual(task.created_by, self.worker)
         self.assertCountEqual(task.assigned_to.all(), [self.worker, self.colleague])
 
-    def test_inline_type_creation_checks_superuser_access_and_keeps_draft(self):
-        data = {"action": "add-task-type", "task-type-name": "Internal work", "name": "Draft"}
-        url = reverse("task-create")
+    def test_type_option_requires_superuser_and_does_not_create_task(self):
+        url = reverse("task-type-option-create")
         self.client.force_login(self.worker)
-        self.assertEqual(self.client.post(url, data).status_code, 403)
-        self.assertFalse(TaskType.objects.filter(name="Internal work").exists())
+        self.assertEqual(self.client.post(url, {"name": "Internal work"}).status_code, 403)
 
         self.client.force_login(self.admin)
-        response = self.client.post(url, data)
+        response = self.client.post(url, {"name": "Internal work"})
         task_type = TaskType.objects.get(name="Internal work")
-        self.assertEqual(response.context["form"]["name"].value(), "Draft")
-        self.assertEqual(response.context["form"]["task_type"].value(), task_type.pk)
+        self.assertJSONEqual(response.content, {"id": task_type.pk, "name": task_type.name})
         self.assertFalse(Task.objects.exists())
 
-    def test_worker_can_add_tag_without_saving_current_edits(self):
+    def test_tag_option_normalizes_name_and_does_not_change_tasks(self):
         self.client.force_login(self.worker)
         task = self.add_task("Existing title", self.worker)
-        current_tag = Tag.objects.get(name="python-refactoring")
-        response = self.client.post(reverse("task-update", args=[task.pk]), {
-            "action": "add-tag", "tag-name": "Release Review",
-            "name": "Draft title", "tags": [current_tag.pk],
-        })
-        new_tag = Tag.objects.get(name="release-review")
-        self.assertEqual(response.context["form"]["name"].value(), "Draft title")
-        self.assertCountEqual(
-            response.context["form"]["tags"].value(), [str(current_tag.pk), str(new_tag.pk)]
-        )
-        task.refresh_from_db()
-        self.assertEqual(task.name, "Existing title")
+        url = reverse("tag-option-create")
+        response = self.client.post(url, {"name": "Release Review"})
+        tag = Tag.objects.get(name="release-review")
+        self.assertJSONEqual(response.content, {"id": tag.pk, "name": tag.name})
+        self.assertEqual(self.client.post(url, {"name": "!!!"}).status_code, 400)
         self.assertFalse(task.tags.exists())
 
     def test_project_and_team_pages_show_their_links(self):

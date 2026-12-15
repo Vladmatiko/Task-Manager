@@ -26,7 +26,11 @@ from tasks.directory_views import (
 from tasks.forms import WorkerCreateForm
 from tasks.models import Position, TaskType, Worker
 
+from tasks.option_views import TagOptionView, TaskTypeOptionView
+
 urlpatterns = [
+    path("options/tags/", TagOptionView.as_view(), name="tag-option-create"),
+    path("options/task-types/", TaskTypeOptionView.as_view(), name="task-type-option-create"),
     path("workers/", DirectoryListView.as_view(model=Worker, slug="worker"), name="worker-list"),
     path(
         "workers/add/",

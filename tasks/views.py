@@ -1,14 +1,12 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib import messages
-from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
 
-from tasks.forms import TagForm, TaskForm, TaskTypeForm
-from tasks.models import Position, Project, Tag, Task, TaskType, Team, Worker
+from tasks.forms import TaskForm
+from tasks.models import Position, Project, Task, TaskType, Team, Worker
 
 
 def search_tasks(tasks, query):
@@ -58,58 +56,10 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-def task_draft(request, instance=None):
-    form = TaskForm(instance=instance)
-    form.initial.update({
-        name: field.widget.value_from_datadict(request.POST, request.FILES, name)
-        for name, field in form.fields.items()
-    })
-    return form
-
-
-def add_task_tag(view):
-    request = view.request
-    tag_form = TagForm(request.POST, prefix="tag")
-    form = task_draft(request, view.object)
-    if tag_form.is_valid():
-        tag, _ = Tag.objects.get_or_create(name=tag_form.cleaned_data["name"])
-        selected = form.initial["tags"] or []
-        form.initial["tags"] = list(dict.fromkeys([*selected, str(tag.pk)]))
-        tag_form = TagForm(prefix="tag")
-        messages.success(request, f"Tag selected: {tag.name}.")
-    return view.render_to_response(view.get_context_data(form=form, tag_form=tag_form))
-
-
 class TaskCreateView(LoginRequiredMixin, CreateView):
     model = Task
     form_class = TaskForm
     template_name = "task_form.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        if self.request.user.is_superuser:
-            context.setdefault("type_form", TaskTypeForm(prefix="task-type"))
-        return context
-
-    def post(self, request, *args, **kwargs):
-        action = request.POST.get("action")
-        if action == "add-tag":
-            self.object = None
-            return add_task_tag(self)
-        if action != "add-task-type":
-            return super().post(request, *args, **kwargs)
-        if not request.user.is_superuser:
-            raise PermissionDenied
-
-        self.object = None
-        type_form = TaskTypeForm(request.POST, prefix="task-type")
-        form = task_draft(request)
-        if type_form.is_valid():
-            task_type, _ = TaskType.objects.get_or_create(name=type_form.cleaned_data["name"])
-            form.initial["task_type"] = task_type.pk
-            type_form = TaskTypeForm(prefix="task-type")
-            messages.success(request, f"Task type selected: {task_type.name}.")
-        return self.render_to_response(self.get_context_data(form=form, type_form=type_form))
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
@@ -126,12 +76,6 @@ class TaskUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_queryset(self):
         return editable_tasks(self.request.user)
-
-    def post(self, request, *args, **kwargs):
-        if request.POST.get("action") == "add-tag":
-            self.object = self.get_object()
-            return add_task_tag(self)
-        return super().post(request, *args, **kwargs)
 
     def get_success_url(self):
         return reverse("task-detail", kwargs={"pk": self.object.pk})
