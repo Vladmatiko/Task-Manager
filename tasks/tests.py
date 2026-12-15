@@ -247,3 +247,18 @@ class TaskWorkflowTests(TestCase):
         self.worker.position = None
         self.worker.save(update_fields=["position"])
         self.assertRedirects(self.client.post(url), reverse("position-list"))
+
+    def test_only_superusers_can_create_types_in_the_directory(self):
+        url = reverse("task-type-create")
+        self.client.force_login(self.worker)
+        self.assertEqual(self.client.post(url, {"name": "Review"}).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertRedirects(self.client.post(url, {"name": "Review"}), reverse("task-type-list"))
+        self.assertTrue(TaskType.objects.filter(name="Review").exists())
+
+    def test_task_type_in_use_cannot_be_deleted(self):
+        self.add_task("Keep task type", self.worker)
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("task-type-delete", args=[self.task_type.pk]))
+        self.assertContains(response, "This entry is in use")
+        self.assertTrue(TaskType.objects.filter(pk=self.task_type.pk).exists())
