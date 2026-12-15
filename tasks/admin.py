@@ -39,4 +39,13 @@ class ProjectAdmin(admin.ModelAdmin):
     filter_horizontal = ("teams",)
 
 
-admin.site.register([Position, Tag])
+@admin.register(Position)
+class PositionAdmin(admin.ModelAdmin):
+    list_display = ("name",)
+    search_fields = ("name",)
+
+
+@admin.register(Tag)
+class TagAdmin(admin.ModelAdmin):
+    list_display = ("name",)
+    search_fields = ("name",)
