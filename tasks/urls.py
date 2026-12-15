@@ -18,10 +18,11 @@ from django.contrib import admin
 from django.urls import path
 
 from tasks.views import TaskListView, TaskDetailView, TaskCreateView, TaskUpdateView, TaskDeleteView, TaskCompleteView, MyTasksView
-from tasks.views import ProjectListView, ProjectDetailView, TeamListView
+from tasks.views import DashboardView, ProjectListView, ProjectDetailView, TeamListView
 
 urlpatterns = [
-    path('',TaskListView.as_view(), name='task-list'),
+    path("", DashboardView.as_view(), name="dashboard"),
+    path("tasks/", TaskListView.as_view(), name="task-list"),
     path("tasks/<int:pk>/", TaskDetailView.as_view(), name="task-detail"),
     path("projects/", ProjectListView.as_view(), name="project-list"),
     path("projects/<int:pk>/", ProjectDetailView.as_view(), name="project-detail"),

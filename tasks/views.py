@@ -8,7 +8,7 @@ from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
 
 from tasks.forms import TagForm, TaskForm, TaskTypeForm
-from tasks.models import Project, Tag, Task, TaskType, Team
+from tasks.models import Position, Project, Tag, Task, TaskType, Team, Worker
 
 
 def search_tasks(tasks, query):
@@ -189,3 +189,21 @@ class TeamListView(LoginRequiredMixin, ListView):
     queryset = Team.objects.prefetch_related("members", "projects")
     template_name = "team_list.html"
     context_object_name = "teams"
+
+
+class DashboardView(LoginRequiredMixin, TemplateView):
+    template_name = "dashboard.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        visits = self.request.session.get("dashboard_visits", 0) + 1
+        self.request.session["dashboard_visits"] = visits
+        context.update(
+            task_count=Task.objects.count(),
+            completed_count=Task.objects.filter(is_completed=True).count(),
+            worker_count=Worker.objects.count(),
+            position_count=Position.objects.count(),
+            type_count=TaskType.objects.count(),
+            visits=visits,
+        )
+        return context

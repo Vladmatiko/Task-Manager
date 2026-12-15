@@ -209,3 +209,14 @@ class TaskWorkflowTests(TestCase):
         response = client.post(url, {"csrfmiddlewaretoken": token})
         self.assertRedirects(response, reverse("task-list"))
         self.assertFalse(Task.objects.filter(pk=task.pk).exists())
+
+    def test_dashboard_counts_tasks_and_keeps_visits_in_session(self):
+        self.add_task("Closed task", self.worker, is_completed=True)
+        self.add_task("Open task", self.worker)
+        self.client.force_login(self.worker)
+
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.context["task_count"], 2)
+        self.assertEqual(response.context["completed_count"], 1)
+        self.assertEqual(response.context["visits"], 1)
+        self.assertEqual(self.client.get(reverse("dashboard")).context["visits"], 2)

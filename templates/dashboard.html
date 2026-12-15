@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Task Manager{% endblock %}
+{% block content %}
+  <h1>Dashboard</h1>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+    <div class="col"><div class="card card-body">Total tasks <strong>{{ task_count }}</strong></div></div>
+    <div class="col"><div class="card card-body">Completed <strong>{{ completed_count }}</strong></div></div>
+    <div class="col"><div class="card card-body">Workers <strong>{{ worker_count }}</strong></div></div>
+    <div class="col"><div class="card card-body">Positions <strong>{{ position_count }}</strong></div></div>
+    <div class="col"><div class="card card-body">Task types <strong>{{ type_count }}</strong></div></div>
+    <div class="col"><div class="card card-body">Visits this session <strong>{{ visits }}</strong></div></div>
+  </div>
+{% endblock %}
