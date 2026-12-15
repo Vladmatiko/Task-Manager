@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import path
 
 from tasks.views import TaskListView, TaskDetailView, TaskCreateView, TaskUpdateView, TaskDeleteView, TaskCompleteView, MyTasksView
-from tasks.views import DashboardView, ProjectListView, ProjectDetailView, TeamListView
+from tasks.views import DashboardView, ProjectListView, ProjectDetailView, TaskReopenView, TeamListView
 
 urlpatterns = [
     path("", DashboardView.as_view(), name="dashboard"),
@@ -31,6 +31,7 @@ urlpatterns = [
     path("tasks/create/", TaskCreateView.as_view(), name="task-create"),
     path("tasks/<int:pk>/update/", TaskUpdateView.as_view(), name="task-update"),
     path("tasks/<int:pk>/delete/", TaskDeleteView.as_view(), name="task-delete"),
+    path("tasks/<int:pk>/reopen/", TaskReopenView.as_view(), name="task-reopen"),
     path("tasks/<int:pk>/complete/", TaskCompleteView.as_view(), name="task-complete"),
 
 ]

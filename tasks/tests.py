@@ -220,3 +220,14 @@ class TaskWorkflowTests(TestCase):
         self.assertEqual(response.context["completed_count"], 1)
         self.assertEqual(response.context["visits"], 1)
         self.assertEqual(self.client.get(reverse("dashboard")).context["visits"], 2)
+
+    def test_worker_can_reopen_only_a_task_they_can_edit(self):
+        task = self.add_task("Completed task", self.worker, is_completed=True)
+        url = reverse("task-reopen", args=[task.pk])
+        self.client.force_login(self.colleague)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_login(self.worker)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertRedirects(self.client.post(url), reverse("task-detail", args=[task.pk]))
+        task.refresh_from_db()
+        self.assertFalse(task.is_completed)

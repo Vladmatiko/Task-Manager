@@ -32,6 +32,12 @@
 </dl>
 {% if task.is_completed %}
   <p>Status: Completed</p>
+  {% if can_modify_task %}
+    <form method="post" action="{% url 'task-reopen' task.pk %}">
+      {% csrf_token %}
+      <button type="submit">Reopen task</button>
+    </form>
+  {% endif %}
 {% elif can_modify_task %}
   <form method="post" action="{% url 'task-complete' task.pk %}">
     {% csrf_token %}

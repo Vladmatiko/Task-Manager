@@ -207,3 +207,10 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             visits=visits,
         )
         return context
+
+
+class TaskReopenView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        task = get_object_or_404(editable_tasks(request.user), pk=pk)
+        Task.objects.filter(pk=task.pk, is_completed=True).update(is_completed=False)
+        return redirect("task-detail", pk=task.pk)
