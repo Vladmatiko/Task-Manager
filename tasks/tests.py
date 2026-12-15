@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -157,3 +157,55 @@ class TaskWorkflowTests(TestCase):
                 self.assertRedirects(response, reverse("task-detail", args=[task.pk]))
                 task.refresh_from_db()
                 self.assertTrue(task.is_completed)
+
+    def test_creator_and_staff_can_confirm_and_delete_tasks(self):
+        staff = Worker.objects.create_user(username="delete-staff", is_staff=True)
+        for user in (self.colleague, staff, self.admin):
+            with self.subTest(user=user):
+                task = self.add_task("Delete this task", self.worker, created_by=self.colleague)
+                url = reverse("task-delete", args=[task.pk])
+                self.client.force_login(user)
+
+                self.assertContains(self.client.get(url), task.name)
+                self.assertEqual(self.client.delete(url).status_code, 405)
+                self.assertTrue(Task.objects.filter(pk=task.pk).exists())
+                self.assertRedirects(self.client.post(url), reverse("task-list"))
+                self.assertFalse(Task.objects.filter(pk=task.pk).exists())
+
+    def test_assignee_and_unrelated_worker_cannot_delete_task(self):
+        task = self.add_task("Keep this task", self.worker)
+        url = reverse("task-delete", args=[task.pk])
+        outsider = Worker.objects.create_user(username="outsider")
+        for user in (self.worker, outsider):
+            with self.subTest(user=user):
+                self.client.force_login(user)
+                detail = self.client.get(reverse("task-detail", args=[task.pk]))
+                self.assertNotContains(detail, "Delete task")
+                self.assertEqual(self.client.get(url).status_code, 404)
+                self.assertEqual(self.client.post(url).status_code, 404)
+        self.assertTrue(Task.objects.filter(pk=task.pk).exists())
+
+    def test_guest_cannot_open_confirmation_or_delete_task(self):
+        task = self.add_task("Keep this task", self.worker)
+        url = reverse("task-delete", args=[task.pk])
+        login_url = f"{reverse('login')}?next={url}"
+
+        self.assertRedirects(self.client.get(url), login_url)
+        self.assertRedirects(self.client.post(url), login_url)
+        self.assertTrue(Task.objects.filter(pk=task.pk).exists())
+
+    def test_delete_requires_valid_csrf_token_even_for_creator(self):
+        task = self.add_task("Delete after confirmation", self.worker, created_by=self.worker)
+        url = reverse("task-delete", args=[task.pk])
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.worker)
+
+        confirmation = client.get(url)
+        self.assertContains(confirmation, 'name="csrfmiddlewaretoken"')
+        self.assertEqual(client.post(url).status_code, 403)
+        self.assertTrue(Task.objects.filter(pk=task.pk).exists())
+
+        token = client.cookies["csrftoken"].value
+        response = client.post(url, {"csrfmiddlewaretoken": token})
+        self.assertRedirects(response, reverse("task-list"))
+        self.assertFalse(Task.objects.filter(pk=task.pk).exists())

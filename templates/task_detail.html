@@ -6,6 +6,9 @@
 {% if can_modify_task %}
   <a href="{% url 'task-update' task.pk %}">Edit task</a>
 {% endif %}
+{% if can_delete_task %}
+  <a href="{% url 'task-delete' task.pk %}">Delete task</a>
+{% endif %}
 <p>{{ task.description }}</p>
 {% include "task_tags.html" %}
 

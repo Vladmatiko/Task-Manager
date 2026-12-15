@@ -3,9 +3,9 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, TemplateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
 
 from tasks.forms import TagForm, TaskForm, TaskTypeForm
 from tasks.models import Project, Tag, Task, TaskType, Team
@@ -21,6 +21,12 @@ def editable_tasks(user):
     if user.is_staff or user.is_superuser:
         return Task.objects.all()
     return Task.objects.filter(Q(created_by=user) | Q(assigned_to=user)).distinct()
+
+
+def deletable_tasks(user):
+    if user.is_staff or user.is_superuser:
+        return Task.objects.all()
+    return Task.objects.filter(created_by=user)
 
 
 class TaskListView(LoginRequiredMixin, ListView):
@@ -46,6 +52,7 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["can_modify_task"] = editable_tasks(self.request.user).filter(pk=self.object.pk).exists()
+        context["can_delete_task"] = deletable_tasks(self.request.user).filter(pk=self.object.pk).exists()
         return context
 
 
@@ -126,6 +133,16 @@ class TaskUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_success_url(self):
         return reverse("task-detail", kwargs={"pk": self.object.pk})
+
+class TaskDeleteView(LoginRequiredMixin, DeleteView):
+    model = Task
+    template_name = "task_confirm_delete.html"
+    success_url = reverse_lazy("task-list")
+    http_method_names = ["get", "post", "head", "options"]
+
+    def get_queryset(self):
+        return deletable_tasks(self.request.user)
+
 
 class TaskCompleteView(LoginRequiredMixin, View):
 
