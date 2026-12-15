@@ -4,7 +4,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from tasks.models import Project, Tag, Task, TaskType, Team, Worker
+from tasks.models import Position, Project, Tag, Task, TaskType, Team, Worker
 
 
 class TaskWorkflowTests(TestCase):
@@ -231,3 +231,19 @@ class TaskWorkflowTests(TestCase):
         self.assertRedirects(self.client.post(url), reverse("task-detail", args=[task.pk]))
         task.refresh_from_db()
         self.assertFalse(task.is_completed)
+
+    def test_positions_are_readable_but_protected_when_used(self):
+        position = Position.objects.create(name="Developer")
+        self.worker.position = position
+        self.worker.save(update_fields=["position"])
+        self.client.force_login(self.worker)
+        self.assertContains(self.client.get(reverse("position-list")), "Developer")
+        url = reverse("position-delete", args=[position.pk])
+        self.assertEqual(self.client.post(url).status_code, 403)
+
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.post(url), "This entry is in use")
+        self.assertTrue(Position.objects.filter(pk=position.pk).exists())
+        self.worker.position = None
+        self.worker.save(update_fields=["position"])
+        self.assertRedirects(self.client.post(url), reverse("position-list"))

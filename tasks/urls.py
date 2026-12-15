@@ -20,7 +20,28 @@ from django.urls import path
 from tasks.views import TaskListView, TaskDetailView, TaskCreateView, TaskUpdateView, TaskDeleteView, TaskCompleteView, MyTasksView
 from tasks.views import DashboardView, ProjectListView, ProjectDetailView, TaskReopenView, TeamListView
 
+from tasks.directory_views import (
+    DirectoryCreateView, DirectoryDeleteView, DirectoryListView, DirectoryUpdateView,
+)
+from tasks.models import Position
+
 urlpatterns = [
+    path("positions/", DirectoryListView.as_view(model=Position, slug="position"), name="position-list"),
+    path(
+        "positions/add/",
+        DirectoryCreateView.as_view(model=Position, slug="position", fields=["name"]),
+        name="position-create",
+    ),
+    path(
+        "positions/<int:pk>/edit/",
+        DirectoryUpdateView.as_view(model=Position, slug="position", fields=["name"]),
+        name="position-update",
+    ),
+    path(
+        "positions/<int:pk>/delete/",
+        DirectoryDeleteView.as_view(model=Position, slug="position"),
+        name="position-delete",
+    ),
     path("", DashboardView.as_view(), name="dashboard"),
     path("tasks/", TaskListView.as_view(), name="task-list"),
     path("tasks/<int:pk>/", TaskDetailView.as_view(), name="task-detail"),
