@@ -9,12 +9,18 @@ A Django workspace for assigning project tasks and tracking their progress.
 Create a virtual environment and install the dependency.
 
 ```powershell
+$env:DJANGO_SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(50))"
+$env:DJANGO_DEBUG = "1"
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py runserver 8001
 ```
+
+Keep the same local secret when reusing an existing session. Set
+`DJANGO_ALLOWED_HOSTS` to a comma-separated host list for deployments and
+keep `DJANGO_DEBUG` disabled outside local development.
 
 Open [the workspace](http://127.0.0.1:8001/) and sign in. Use **New task** to create a task, assign workers, and choose a type. **My tasks** shows your open and completed assignments. Both task lists have search.
 
