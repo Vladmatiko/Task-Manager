@@ -20,7 +20,7 @@
     <summary>Add tag</summary>
     <label for="id_tag-name">New tag name</label>
     <input id="id_tag-name" name="tag-name" value="{{ tag_form.name.value|default_if_none:'' }}"
-           maxlength="80" placeholder="release-review">
+           maxlength="80" placeholder="Release Review">
     {{ tag_form.name.errors }}
     <button type="submit" name="action" value="add-tag" formnovalidate>Add tag</button>
   </details>

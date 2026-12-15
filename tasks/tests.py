@@ -92,7 +92,7 @@ class TaskWorkflowTests(TestCase):
         task = self.add_task("Existing title", self.worker)
         current_tag = Tag.objects.get(name="python-refactoring")
         response = self.client.post(reverse("task-update", args=[task.pk]), {
-            "action": "add-tag", "tag-name": "release-review",
+            "action": "add-tag", "tag-name": "Release Review",
             "name": "Draft title", "tags": [current_tag.pk],
         })
         new_tag = Tag.objects.get(name="release-review")

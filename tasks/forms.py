@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.text import slugify
 
 from tasks.models import Task
 
@@ -17,4 +18,10 @@ class TaskTypeForm(forms.Form):
 
 
 class TagForm(forms.Form):
-    name = forms.SlugField(max_length=80)
+    name = forms.CharField(max_length=80)
+
+    def clean_name(self):
+        name = slugify(self.cleaned_data["name"])
+        if not name:
+            raise forms.ValidationError("Enter a name containing letters or numbers.")
+        return name
