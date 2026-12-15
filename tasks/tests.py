@@ -262,3 +262,19 @@ class TaskWorkflowTests(TestCase):
         response = self.client.post(reverse("task-type-delete", args=[self.task_type.pk]))
         self.assertContains(response, "This entry is in use")
         self.assertTrue(TaskType.objects.filter(pk=self.task_type.pk).exists())
+
+    def test_superuser_can_create_worker_with_hashed_password(self):
+        url = reverse("worker-create")
+        password = "a-locally-tested-password"
+        data = {"username": "new-worker", "password1": password, "password2": password}
+        self.client.force_login(self.worker)
+        self.assertEqual(self.client.post(url, data).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertRedirects(self.client.post(url, data), reverse("worker-list"))
+        self.assertTrue(Worker.objects.get(username="new-worker").check_password(password))
+
+    def test_superuser_cannot_delete_own_account_from_worker_directory(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("worker-delete", args=[self.admin.pk]))
+        self.assertContains(response, "You cannot delete the account")
+        self.assertTrue(Worker.objects.filter(pk=self.admin.pk).exists())

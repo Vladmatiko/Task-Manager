@@ -1,7 +1,8 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
 from django.utils.text import slugify
 
-from tasks.models import Task
+from tasks.models import Task, Worker
 
 
 class TaskForm(forms.ModelForm):
@@ -25,3 +26,9 @@ class TagForm(forms.Form):
         if not name:
             raise forms.ValidationError("Enter a name containing letters or numbers.")
         return name
+
+
+class WorkerCreateForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = Worker
+        fields = ["username", "first_name", "last_name", "email", "position"]

@@ -23,9 +23,31 @@ from tasks.views import DashboardView, ProjectListView, ProjectDetailView, TaskR
 from tasks.directory_views import (
     DirectoryCreateView, DirectoryDeleteView, DirectoryListView, DirectoryUpdateView,
 )
-from tasks.models import Position, TaskType
+from tasks.forms import WorkerCreateForm
+from tasks.models import Position, TaskType, Worker
 
 urlpatterns = [
+    path("workers/", DirectoryListView.as_view(model=Worker, slug="worker"), name="worker-list"),
+    path(
+        "workers/add/",
+        DirectoryCreateView.as_view(
+            model=Worker, slug="worker", form_class=WorkerCreateForm, superuser_only=True,
+        ),
+        name="worker-create",
+    ),
+    path(
+        "workers/<int:pk>/edit/",
+        DirectoryUpdateView.as_view(
+            model=Worker, slug="worker", fields=["username", "first_name", "last_name", "email", "position"],
+            superuser_only=True,
+        ),
+        name="worker-update",
+    ),
+    path(
+        "workers/<int:pk>/delete/",
+        DirectoryDeleteView.as_view(model=Worker, slug="worker", superuser_only=True),
+        name="worker-delete",
+    ),
     path("task-types/", DirectoryListView.as_view(model=TaskType, slug="task-type"), name="task-type-list"),
     path(
         "task-types/add/",
