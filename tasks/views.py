@@ -45,7 +45,9 @@ class TaskListView(LoginRequiredMixin, ListView):
 
 
 class TaskDetailView(LoginRequiredMixin, DetailView):
-    model = Task
+    queryset = Task.objects.select_related(
+        "created_by", "project", "task_type"
+    ).prefetch_related("assigned_to", "tags")
     template_name = "task_detail.html"
     context_object_name = "task"
 
