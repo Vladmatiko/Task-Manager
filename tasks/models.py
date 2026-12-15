@@ -106,5 +106,8 @@ class Task(models.Model):
 
     tags = models.ManyToManyField(Tag, related_name="tasks", blank=True)
 
+    class Meta:
+        ordering = ["is_completed", "deadline", "name", "pk"]
+
     def __str__(self):
         return self.name
