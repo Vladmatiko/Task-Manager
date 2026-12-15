@@ -19,7 +19,7 @@ class TaskWorkflowTests(TestCase):
         task = Task.objects.create(
             name=name,
             description="Review the changes",
-            deadline=timezone.now() + timedelta(days=1),
+            deadline=timezone.localdate() + timedelta(days=1),
             task_type=self.task_type,
             **kwargs,
         )

@@ -77,7 +77,7 @@ class Task(models.Model):
         max_length=160,
     )
     description = models.TextField()
-    deadline = models.DateTimeField()
+    deadline = models.DateField()
     is_completed = models.BooleanField(default=False)
     priority = models.CharField(
         max_length=10,
