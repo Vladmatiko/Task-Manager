@@ -1,12 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Teams · Task Manager{% endblock %}
 {% block content %}
-  <h1>Teams</h1>
-  {% if user.is_staff and perms.tasks.add_team %}
-    <a href="{% url 'admin:tasks_team_add' %}">Add team</a>
-  {% endif %}
+  <div class="page-heading">
+    <h1>Teams</h1>
+    {% if user.is_staff and perms.tasks.add_team %}
+      <a class="action-link primary-link" href="{% url 'admin:tasks_team_add' %}">Add team</a>
+    {% endif %}
+  </div>
   {% for team in teams %}
-    <section>
+    <section class="panel">
       <h2>{{ team }}</h2>
       <p>Members: {{ team.members.all|join:", "|default:"Unassigned" }}</p>
       <ul>

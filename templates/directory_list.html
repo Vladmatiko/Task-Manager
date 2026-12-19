@@ -1,17 +1,23 @@
 {% extends "base.html" %}
 {% block title %}{{ heading }} · Task Manager{% endblock %}
 {% block content %}
-  <h1>{{ heading }}</h1>
-  {% if add_url %}<a href="{{ add_url }}">Add {{ view.model_label }}</a>{% endif %}
+  <div class="page-heading">
+    <h1>{{ heading }}</h1>
+    {% if add_url %}<a class="action-link primary-link" href="{{ add_url }}">Add {{ view.model_label }}</a>{% endif %}
+  </div>
   <ul class="task-items">
     {% for entry in entries %}
-      <li>
-        {{ entry }}
-        {% if update_route %}<a href="{% url update_route entry.pk %}">Edit</a>{% endif %}
-        {% if delete_route %}<a href="{% url delete_route entry.pk %}">Delete</a>{% endif %}
+      <li class="directory-row">
+        {% if update_route or delete_route %}
+          <div class="row-actions">
+            {% if update_route %}<a class="action-link" href="{% url update_route entry.pk %}" aria-label="Edit {{ entry }}">Edit</a>{% else %}<span></span>{% endif %}
+            {% if delete_route %}<a class="action-link danger-link" href="{% url delete_route entry.pk %}" aria-label="Delete {{ entry }}">Delete</a>{% endif %}
+          </div>
+        {% endif %}
+        <span class="entry-name">{{ entry }}</span>
       </li>
     {% empty %}
-      <li>No entries yet.</li>
+      <li class="empty-state">No entries yet.</li>
     {% endfor %}
   </ul>
 {% endblock %}

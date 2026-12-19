@@ -1,21 +1,37 @@
 {% extends "base.html" %}
 {% load static %}
+{% block title %}{{ object|yesno:"Edit,Create" }} task · Task Manager{% endblock %}
 {% block content %}
-<h1>{{ object|yesno:"Edit,Create" }} Task</h1>
-
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Save</button>
-  {% if user.is_superuser and not object %}
-    {% url 'task-type-option-create' as option_url %}
-    {% include "task_option.html" with target="task_type" field_label="New type name" button_label="Add task type" max_length=100 %}
-  {% endif %}
-  {% url 'tag-option-create' as option_url %}
-  {% include "task_option.html" with target="tags" field_label="New tag name" button_label="Add tag" max_length=80 %}
-  <noscript><p>Enable JavaScript to add types or tags without leaving this form.</p></noscript>
-</form>
-
-<a href="{% url 'task-list' %}">Cancel</a>
-<script src="{% static 'tasks/task-options.js' %}" defer></script>
+  <h1>{{ object|yesno:"Edit,Create" }} task</h1>
+  <form method="post" class="panel task-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-grid">
+      {% for field in form %}
+        <div class="form-field{% if field.name == 'name' or field.name == 'description' %} form-field-wide{% endif %}">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}<div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+          {{ field.errors }}
+          {% if field.name == "task_type" and user.is_superuser and not object %}
+            {% url 'task-type-option-create' as option_url %}
+            {% include "task_option.html" with target="task_type" field_label="New type name" button_label="Add task type" max_length=100 %}
+          {% elif field.name == "tags" %}
+            {% url 'tag-option-create' as option_url %}
+            {% include "task_option.html" with target="tags" field_label="New tag name" button_label="Add tag" max_length=80 %}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <noscript><p>Enable JavaScript to add types or tags without leaving this form.</p></noscript>
+    <div class="actions">
+      <button type="submit">Save</button>
+      {% if object %}
+        <a class="action-link" href="{% url 'task-detail' object.pk %}">Cancel</a>
+      {% else %}
+        <a class="action-link" href="{% url 'task-list' %}">Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+  <script src="{% static 'tasks/task-options.js' %}" defer></script>
 {% endblock %}

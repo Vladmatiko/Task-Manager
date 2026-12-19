@@ -1,7 +1,9 @@
 <details data-task-option data-url="{{ option_url }}" data-select="{{ target }}">
   <summary>{{ button_label }}</summary>
-  <label for="option-{{ target }}">{{ field_label }}</label>
-  <input id="option-{{ target }}" type="text" maxlength="{{ max_length }}">
-  <button type="button">{{ button_label }}</button>
-  <p role="status" data-option-feedback></p>
+  <div class="option-fields">
+    <label for="option-{{ target }}">{{ field_label }}</label>
+    <input id="option-{{ target }}" type="text" maxlength="{{ max_length }}">
+    <button type="button">{{ button_label }}</button>
+    <p role="status" data-option-feedback></p>
+  </div>
 </details>

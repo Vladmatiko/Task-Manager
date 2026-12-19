@@ -19,6 +19,7 @@ class TaskForm(forms.ModelForm):
             "tags",
         ]
         widgets = {
+            "description": forms.Textarea(attrs={"rows": 4}),
             "deadline": forms.DateInput(
                 attrs={"type": "date"}, format="%Y-%m-%d"
             ),
