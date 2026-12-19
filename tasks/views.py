@@ -3,7 +3,14 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
+from django.views.generic import (
+    ListView,
+    DetailView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+    TemplateView,
+)
 
 from tasks.forms import TaskForm
 from tasks.models import Position, Project, Task, TaskType, Team, Worker
@@ -11,14 +18,18 @@ from tasks.models import Position, Project, Task, TaskType, Team, Worker
 
 def search_tasks(tasks, query):
     if query:
-        return tasks.filter(Q(name__icontains=query) | Q(description__icontains=query))
+        return tasks.filter(
+            Q(name__icontains=query) | Q(description__icontains=query)
+        )
     return tasks
 
 
 def editable_tasks(user):
     if user.is_staff or user.is_superuser:
         return Task.objects.all()
-    return Task.objects.filter(Q(created_by=user) | Q(assigned_to=user)).distinct()
+    return Task.objects.filter(
+        Q(created_by=user) | Q(assigned_to=user)
+    ).distinct()
 
 
 def deletable_tasks(user):
@@ -34,7 +45,13 @@ class TaskListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         query = self.request.GET.get("q", "").strip()
-        return search_tasks(super().get_queryset().select_related("created_by", "project").prefetch_related("tags"), query)
+        return search_tasks(
+            super()
+            .get_queryset()
+            .select_related("created_by", "project")
+            .prefetch_related("tags"),
+            query,
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -51,8 +68,16 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["can_modify_task"] = editable_tasks(self.request.user).filter(pk=self.object.pk).exists()
-        context["can_delete_task"] = deletable_tasks(self.request.user).filter(pk=self.object.pk).exists()
+        context["can_modify_task"] = (
+            editable_tasks(self.request.user)
+            .filter(pk=self.object.pk)
+            .exists()
+        )
+        context["can_delete_task"] = (
+            deletable_tasks(self.request.user)
+            .filter(pk=self.object.pk)
+            .exists()
+        )
         return context
 
 
@@ -80,6 +105,7 @@ class TaskUpdateView(LoginRequiredMixin, UpdateView):
     def get_success_url(self):
         return reverse("task-detail", kwargs={"pk": self.object.pk})
 
+
 class TaskDeleteView(LoginRequiredMixin, DeleteView):
     model = Task
     template_name = "task_confirm_delete.html"
@@ -94,7 +120,9 @@ class TaskCompleteView(LoginRequiredMixin, View):
 
     def post(self, request, pk):
         task = get_object_or_404(editable_tasks(request.user), pk=pk)
-        Task.objects.filter(pk=task.pk, is_completed=False).update(is_completed=True)
+        Task.objects.filter(pk=task.pk, is_completed=False).update(
+            is_completed=True
+        )
         return redirect("task-detail", pk=task.pk)
 
 
@@ -104,7 +132,12 @@ class MyTasksView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["query"] = self.request.GET.get("q", "").strip()
-        tasks = search_tasks(self.request.user.tasks.select_related("created_by", "project").prefetch_related("tags"), context["query"])
+        tasks = search_tasks(
+            self.request.user.tasks.select_related(
+                "created_by", "project"
+            ).prefetch_related("tags"),
+            context["query"],
+        )
         context["open_tasks"] = tasks.filter(is_completed=False)
         context["completed_tasks"] = tasks.filter(is_completed=True)
         return context
@@ -156,5 +189,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 class TaskReopenView(LoginRequiredMixin, View):
     def post(self, request, pk):
         task = get_object_or_404(editable_tasks(request.user), pk=pk)
-        Task.objects.filter(pk=task.pk, is_completed=True).update(is_completed=False)
+        Task.objects.filter(pk=task.pk, is_completed=True).update(
+            is_completed=False
+        )
         return redirect("task-detail", pk=task.pk)

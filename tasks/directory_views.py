@@ -1,4 +1,7 @@
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+)
 from django.db.models.deletion import ProtectedError
 from django.urls import reverse
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
@@ -22,11 +25,17 @@ class DirectoryListView(LoginRequiredMixin, ListView):
         context["heading"] = self.model._meta.verbose_name_plural.capitalize()
         user = self.request.user
         model = self.model._meta.model_name
-        if user.has_perm(f"tasks.add_{model}") and (model not in {"worker", "tasktype"} or user.is_superuser):
+        if user.has_perm(f"tasks.add_{model}") and (
+            model not in {"worker", "tasktype"} or user.is_superuser
+        ):
             context["add_url"] = reverse(f"{self.slug}-create")
-        if user.has_perm(f"tasks.change_{model}") and (model != "worker" or user.is_superuser):
+        if user.has_perm(f"tasks.change_{model}") and (
+            model != "worker" or user.is_superuser
+        ):
             context["update_route"] = f"{self.slug}-update"
-        if user.has_perm(f"tasks.delete_{model}") and (model != "worker" or user.is_superuser):
+        if user.has_perm(f"tasks.delete_{model}") and (
+            model != "worker" or user.is_superuser
+        ):
             context["delete_route"] = f"{self.slug}-delete"
         return context
 
@@ -49,7 +58,9 @@ class DirectoryPermissionMixin(LoginRequiredMixin, PermissionRequiredMixin):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["heading"] = f"{self.action.capitalize()} {self.model._meta.verbose_name}"
+        context["heading"] = (
+            f"{self.action.capitalize()} {self.model._meta.verbose_name}"
+        )
         context["cancel_url"] = self.get_success_url()
         return context
 
@@ -71,7 +82,9 @@ class DirectoryDeleteView(DirectoryPermissionMixin, DeleteView):
 
     def form_valid(self, form):
         if self.slug == "worker" and self.object.pk == self.request.user.pk:
-            form.add_error(None, "You cannot delete the account you are signed in with.")
+            form.add_error(
+                None, "You cannot delete the account you are signed in with."
+            )
             return self.form_invalid(form)
         try:
             return super().form_valid(form)

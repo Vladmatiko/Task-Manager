@@ -6,13 +6,22 @@ from tasks.models import Position, Project, Tag, Task, TaskType, Team, Worker
 
 @admin.register(Worker)
 class WorkerAdmin(UserAdmin):
-    fieldsets = (*UserAdmin.fieldsets, ("Work", {"fields": ("position", )}))
-    add_fieldsets = (*UserAdmin.add_fieldsets, ("Work", {"fields": ("position",)}))
+    fieldsets = (*UserAdmin.fieldsets, ("Work", {"fields": ("position",)}))
+    add_fieldsets = (
+        *UserAdmin.add_fieldsets,
+        ("Work", {"fields": ("position",)}),
+    )
 
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
-    list_display = ("name", "task_type", "priority", "deadline", "is_completed")
+    list_display = (
+        "name",
+        "task_type",
+        "priority",
+        "deadline",
+        "is_completed",
+    )
     list_filter = ("task_type", "priority", "is_completed")
     filter_horizontal = ("assigned_to", "tags")
     readonly_fields = ("created_by",)

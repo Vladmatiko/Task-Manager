@@ -8,9 +8,20 @@ from tasks.models import Task, Worker
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ["name", "description", "deadline", "priority", "task_type", "project", "assigned_to", "tags"]
+        fields = [
+            "name",
+            "description",
+            "deadline",
+            "priority",
+            "task_type",
+            "project",
+            "assigned_to",
+            "tags",
+        ]
         widgets = {
-            "deadline": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "deadline": forms.DateInput(
+                attrs={"type": "date"}, format="%Y-%m-%d"
+            ),
         }
 
 
@@ -24,7 +35,9 @@ class TagForm(forms.Form):
     def clean_name(self):
         name = slugify(self.cleaned_data["name"])
         if not name:
-            raise forms.ValidationError("Enter a name containing letters or numbers.")
+            raise forms.ValidationError(
+                "Enter a name containing letters or numbers."
+            )
         return name
 
 

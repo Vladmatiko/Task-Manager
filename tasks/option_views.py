@@ -11,7 +11,9 @@ class CreateOptionView(LoginRequiredMixin, FormView):
     model = None
 
     def form_valid(self, form):
-        option, _ = self.model.objects.get_or_create(name=form.cleaned_data["name"])
+        option, _ = self.model.objects.get_or_create(
+            name=form.cleaned_data["name"]
+        )
         return JsonResponse({"id": option.pk, "name": option.name})
 
     def form_invalid(self, form):

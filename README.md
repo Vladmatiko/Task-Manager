@@ -43,6 +43,8 @@ Use [Django Admin](http://127.0.0.1:8001/admin/) to create workers, projects, an
 
 Run `python manage.py test tasks`. The suite covers login, assignment, search, completion, permissions, and project and team links.
 
+For linting, install `requirements-dev.txt` and run `python -m flake8 .`.
+
 ## Database
 
 The [editable draw.io diagram](docs/database.drawio) and its [PNG preview](docs/database.png) show task creators, projects, teams, tags, and assignments.
