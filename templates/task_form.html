@@ -9,10 +9,24 @@
     <div class="form-grid">
       {% for field in form %}
         <div class="form-field{% if field.name == 'name' or field.name == 'description' %} form-field-wide{% endif %}">
-          {{ field.label_tag }}
-          {{ field }}
-          {% if field.help_text %}<div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
-          {{ field.errors }}
+          {% if field.use_fieldset %}
+            <fieldset class="choice-field">
+              {{ field.legend_tag }}
+              <div class="choice-list" data-option-group="{{ field.html_name }}">
+                {% for choice in field %}
+                  <label class="choice-tile">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>
+                {% empty %}
+                  <p class="choice-empty">No choices available.</p>
+                {% endfor %}
+              </div>
+              {{ field.errors }}
+            </fieldset>
+          {% else %}
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+            {{ field.errors }}
+          {% endif %}
           {% if field.name == "task_type" and user.is_superuser and not object %}
             {% url 'task-type-option-create' as option_url %}
             {% include "task_option.html" with target="task_type" field_label="New type name" button_label="Add task type" max_length=100 %}
@@ -33,5 +47,5 @@
       {% endif %}
     </div>
   </form>
-  <script src="{% static 'tasks/task-options.js' %}" defer></script>
+  <script src="{% static 'tasks/task-options.js' %}?v=3" defer></script>
 {% endblock %}

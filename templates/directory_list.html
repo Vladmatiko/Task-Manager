@@ -8,13 +8,13 @@
   <ul class="task-items">
     {% for entry in entries %}
       <li class="directory-row">
+        <span class="entry-name">{{ entry }}</span>
         {% if update_route or delete_route %}
           <div class="row-actions">
             {% if update_route %}<a class="action-link" href="{% url update_route entry.pk %}" aria-label="Edit {{ entry }}">Edit</a>{% else %}<span></span>{% endif %}
             {% if delete_route %}<a class="action-link danger-link" href="{% url delete_route entry.pk %}" aria-label="Delete {{ entry }}">Delete</a>{% endif %}
           </div>
         {% endif %}
-        <span class="entry-name">{{ entry }}</span>
       </li>
     {% empty %}
       <li class="empty-state">No entries yet.</li>

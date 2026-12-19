@@ -19,7 +19,9 @@ class TaskForm(forms.ModelForm):
             "tags",
         ]
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 4}),
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "assigned_to": forms.CheckboxSelectMultiple(),
+            "tags": forms.CheckboxSelectMultiple(),
             "deadline": forms.DateInput(
                 attrs={"type": "date"}, format="%Y-%m-%d"
             ),

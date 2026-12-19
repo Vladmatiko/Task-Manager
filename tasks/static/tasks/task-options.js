@@ -3,7 +3,37 @@ for (const section of document.querySelectorAll("[data-task-option]")) {
   const input = section.querySelector("input");
   const feedback = section.querySelector("[data-option-feedback]");
   const form = section.closest("form");
-  const select = form.elements.namedItem(section.dataset.select);
+  const fieldName = section.dataset.select;
+  const group = form.querySelector(`[data-option-group="${fieldName}"]`);
+  const select = form.querySelector(`select[name="${fieldName}"]`);
+
+  function selectOption(result) {
+    const value = String(result.id);
+    if (group) {
+      let checkbox = Array.from(group.querySelectorAll("input")).find(item => item.value === value);
+      if (!checkbox) {
+        const label = document.createElement("label");
+        label.className = "choice-tile";
+        checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = fieldName;
+        checkbox.value = value;
+        const caption = document.createElement("span");
+        caption.textContent = result.name;
+        label.append(checkbox, caption);
+        group.querySelector(".choice-empty")?.remove();
+        group.append(label);
+      }
+      checkbox.checked = true;
+      return;
+    }
+    let option = Array.from(select.options).find(item => item.value === value);
+    if (!option) {
+      option = new Option(result.name, value);
+      select.add(option);
+    }
+    option.selected = true;
+  }
 
   async function addOption() {
     button.disabled = true;
@@ -24,13 +54,7 @@ for (const section of document.querySelectorAll("[data-task-option]")) {
         throw new Error(result.error);
       }
 
-      const value = String(result.id);
-      let option = Array.from(select.options).find(item => item.value === value);
-      if (!option) {
-        option = new Option(result.name, value);
-        select.add(option);
-      }
-      option.selected = true;
+      selectOption(result);
       input.value = "";
       feedback.textContent = result.name + " selected.";
     } catch (error) {

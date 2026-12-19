@@ -65,19 +65,28 @@ section { margin-block: 1.5rem; }
 .panel-narrow { max-width: 38rem; }
 .sign-in-panel { max-width: 28rem; margin: clamp(1rem, 5vw, 4rem) auto; }
 .task-items { display: grid; gap: .65rem; list-style: none; margin: 1rem 0 0; padding: 0; }
-.task-items > li { padding: .9rem 1.1rem; min-width: 0; }
+.task-items > li { padding: .95rem 1.15rem; min-width: 0; }
+.task-items .task-card { display: grid; gap: .55rem; }
+.task-card:hover { border-color: #9fb8b4; }
+.task-card-heading a { text-decoration: none; }
+.task-card-heading a:hover { text-decoration: underline; }
 .task-card-heading, .task-meta, .actions, .search-controls {
   display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem;
 }
 .task-card-heading { justify-content: space-between; }
 .task-card-heading a, .entry-name { color: var(--ink); font-weight: 700; }
-.task-preview { margin: .35rem 0 .65rem; color: var(--muted); line-height: 1.5; }
-.task-meta { color: var(--muted); font-size: .9rem; margin-top: .55rem; }
+.task-preview { margin: 0; color: var(--muted); line-height: 1.5; }
+.task-meta { color: var(--muted); font-size: .875rem; gap: .35rem .85rem; }
+.priority { border-radius: .35rem; padding: .13rem .5rem; background: #edf1f7; color: #334961; font-weight: 650; }
+.priority-high, .priority-urgent { background: #fff1e0; color: #82420d; }
+.task-due { white-space: nowrap; }
 .status, .tag { display: inline-flex; padding: .18rem .55rem; border-radius: 2rem; font-size: .83rem; }
 .status { background: #edf1f7; color: #334961; font-weight: 650; }
 .status-completed, .tag { background: var(--accent-soft); color: var(--accent); }
 .empty-state, .field-help, .field-form .helptext { color: var(--muted); }
-.directory-row { display: flex; align-items: center; gap: .7rem 1.1rem; flex-wrap: wrap; }
+.directory-row { display: flex; align-items: center; gap: .55rem 1rem; }
+.directory-row .entry-name { flex: 1; min-width: 0; }
+.directory-row .row-actions { margin-left: auto; flex-shrink: 0; }
 .row-actions { display: grid; grid-template-columns: 3.2rem 4rem; gap: .4rem; }
 .row-actions .action-link { text-align: center; padding-inline: .35rem; }
 button, .action-link {
@@ -103,7 +112,23 @@ button:hover, .primary-link:hover { background: #163f38; color: #fff; }
 button:disabled { opacity: .65; cursor: wait; }
 form { margin: 0; }
 .form-grid, .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+.task-form { border-top: 3px solid #34796f; max-width: 65rem; }
 .form-field { min-width: 0; }
+.choice-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.choice-field legend { float: none; width: auto; font-size: inherit; margin-bottom: .35rem; font-weight: 650; }
+.choice-list {
+  display: flex; align-content: flex-start; flex-wrap: wrap; gap: .45rem;
+  min-height: 3rem; max-height: 12rem; overflow: auto; padding: .55rem;
+  border: 1px solid #aebccd; border-radius: .5rem; background: #f7f9fc;
+}
+.form-field .choice-tile {
+  display: inline-flex; gap: .45rem; align-items: center; min-width: 0;
+  margin: 0; padding: .32rem .55rem; font-weight: 500;
+  background: white; border: 1px solid var(--border); border-radius: .4rem; cursor: pointer;
+}
+.choice-tile:has(:checked) { background: var(--accent-soft); border-color: #87afa5; }
+.choice-tile input { flex: none; accent-color: var(--accent); }
+.choice-empty { color: var(--muted); margin: 0; }
 .form-field-wide { grid-column: 1 / -1; }
 .form-field label, .field-form label, .task-search label { display: block; margin-bottom: .35rem; font-weight: 650; }
 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea {
@@ -111,7 +136,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, t
   border: 1px solid #aebccd; border-radius: .5rem; background: var(--surface); color: var(--ink); font: inherit;
 }
 select[multiple] { min-height: 6rem; }
-textarea { min-height: 7rem; resize: vertical; }
+textarea { min-height: 5.75rem; resize: vertical; }
 .field-help, .helptext { display: block; font-size: .875rem; margin-top: .3rem; }
 .task-search { max-width: 48rem; margin-bottom: 1.25rem; }
 .search-controls { gap: .5rem; }
@@ -137,5 +162,6 @@ summary { color: var(--accent); cursor: pointer; font-weight: 600; }
   aside { border: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; padding: 0 0 .55rem; }
   nav { flex-direction: row; flex-wrap: wrap; }
   nav a { padding: .4rem .55rem; }
+  .directory-row { gap: .5rem; }
   .form-grid, .detail-grid { grid-template-columns: minmax(0, 1fr); }
 }

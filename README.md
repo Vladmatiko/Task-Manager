@@ -35,9 +35,15 @@ Keep the same local secret when reusing an existing session. Set
 `DJANGO_ALLOWED_HOSTS` to a comma-separated host list for deployments and
 keep `DJANGO_DEBUG` disabled outside local development.
 
-Open [the workspace](http://127.0.0.1:8001/) and sign in. Use **New task** to create a task, assign workers, and choose a type. **My tasks** shows your open and completed assignments. Both task lists have search. The home dashboard shows workspace totals and visits in the current session.
+## Use the workspace
 
-Use [Django Admin](http://127.0.0.1:8001/admin/) to create workers, projects, and teams. The workspace also has directories for workers, positions, and task types. A superuser can add a new task type directly in the new task form. Signed-in workers can add tags while creating or editing a task.
+Open [Task Manager](http://127.0.0.1:8001/) and sign in.
+
+- **Dashboard** shows workspace totals and visits in the current session.
+- **All tasks** and **My tasks** support search by title or description. Each task card shows a short description, priority, deadline, and status.
+- **New task** opens the task form. Select workers and tags with checkboxes. Signed-in workers can add a tag from the form, and superusers can add a task type when creating a task.
+- **Workers**, **Positions**, and **Task types** list workspace records. If you have permission to change a record, use the actions on the right of its row.
+- **Projects** and **Teams** show how work is organized. Use [Django Admin](http://127.0.0.1:8001/admin/) to manage projects and teams.
 
 ## Tests
 

@@ -9,9 +9,9 @@
         <p class="task-preview">{{ task.description|truncatechars:160 }}</p>
       {% endif %}
       <div class="task-meta">
-        <span>{{ task.get_priority_display }} priority</span>
-        <span>Due <time datetime="{{ task.deadline|date:'Y-m-d' }}">{{ task.deadline|date:"j M Y" }}</time></span>
-        <span>Created by {{ task.created_by|default_if_none:"Unknown" }}</span>
+        <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+        <span class="task-due">Due <time datetime="{{ task.deadline|date:'Y-m-d' }}">{{ task.deadline|date:"j M Y" }}</time></span>
+        {% if task.created_by %}<span>Created by {{ task.created_by }}</span>{% endif %}
         {% if task.project %}<a href="{% url 'project-detail' task.project.pk %}">{{ task.project }}</a>{% endif %}
         {% include "task_tags.html" %}
       </div>
