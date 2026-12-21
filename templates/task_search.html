@@ -1,7 +1,9 @@
 <form method="get" action="{{ search_url }}" role="search" class="task-search">
   <label for="task-search">Search tasks</label>
-  <input id="task-search" type="search" name="q" value="{{ query }}"
-         placeholder="Search by title or description">
-  <button type="submit">Search</button>
-  {% if query %}<a href="{{ search_url }}">Clear</a>{% endif %}
+  <div class="search-controls">
+    <input id="task-search" type="search" name="q" value="{{ query }}"
+           placeholder="Search by title or description">
+    <button type="submit">Search</button>
+    {% if query %}<a class="action-link" href="{{ search_url }}">Clear</a>{% endif %}
+  </div>
 </form>

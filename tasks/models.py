@@ -1,6 +1,5 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
-from django.db.models import Model
 
 
 class Position(models.Model):
@@ -16,7 +15,7 @@ class Worker(AbstractUser):
         on_delete=models.PROTECT,
         related_name='workers',
         null=True,
-        blank=True
+        blank=True,
     )
 
     def __str__(self):
@@ -77,7 +76,7 @@ class Task(models.Model):
         max_length=160,
     )
     description = models.TextField()
-    deadline = models.DateTimeField()
+    deadline = models.DateField()
     is_completed = models.BooleanField(default=False)
     priority = models.CharField(
         max_length=10,
@@ -91,11 +90,19 @@ class Task(models.Model):
     )
 
     project = models.ForeignKey(
-        Project, on_delete=models.SET_NULL, related_name="tasks", null=True, blank=True,
+        Project,
+        on_delete=models.SET_NULL,
+        related_name="tasks",
+        null=True,
+        blank=True,
     )
 
     created_by = models.ForeignKey(
-        Worker, on_delete=models.SET_NULL, related_name="created_tasks", null=True, blank=True,
+        Worker,
+        on_delete=models.SET_NULL,
+        related_name="created_tasks",
+        null=True,
+        blank=True,
     )
 
     assigned_to = models.ManyToManyField(
@@ -105,6 +112,9 @@ class Task(models.Model):
     )
 
     tags = models.ManyToManyField(Tag, related_name="tasks", blank=True)
+
+    class Meta:
+        ordering = ["is_completed", "deadline", "name", "pk"]
 
     def __str__(self):
         return self.name

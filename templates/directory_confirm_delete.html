@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Task Manager{% endblock %}
+{% block content %}
+  <div class="panel panel-narrow">
+  <h1>{{ heading }}</h1>
+  <p>Delete “{{ object }}”?</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <button class="danger-button" type="submit">Delete</button>
+    <a class="action-link" href="{{ cancel_url }}">Cancel</a>
+  </form>
+  </div>
+{% endblock %}
